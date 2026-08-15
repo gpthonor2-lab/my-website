@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="面向 Meta 与 TikTok 广告素材的合规图片生成工作台" />
+    <title>审美积累 · 合规素材工作台</title>
+    <script>
+      if (window.location.protocol === "file:") window.location.replace("http://127.0.0.1:4173/");
+    </script>
+    <link rel="stylesheet" href="/styles.css?v=5" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="审美积累首页"><span class="brand-mark" aria-hidden="true"></span><span>审美积累</span></a>
+      <div class="top-actions"><span class="status"><i></i> <span id="providerStatus">Xiaoji 已选择</span></span><button class="icon-btn" id="settingsBtn" type="button" aria-label="接口设置" title="接口设置">⚙</button></div>
+    </header>
+
+    <main class="workspace">
+      <section class="intro"><div><p class="eyebrow">AD CREATIVE / 01</p><h1>把想法变成<br /><span>更稳妥的广告素材</span></h1></div><p class="intro-copy">面向 Meta 与 TikTok 的图片生成工作台。先识别文案与画面风险，再生成可供人工复核的创意素材。</p></section>
+
+      <section class="studio" aria-label="图片生成工作台">
+        <form class="control-panel" id="generatorForm">
+          <div class="mode-tabs" id="modeTabs" aria-label="工作模式"><button type="button" class="active" data-mode="upload">上传检测</button><button type="button" data-mode="create">从零生成</button></div>
+          <div id="uploadFields">
+            <div class="panel-heading"><span class="step-index">01</span><div><h2>上传广告素材</h2><p>本机识别文字与画面风险，不保存原图</p></div></div>
+            <label class="upload-zone" id="uploadZone" for="materialFile"><input id="materialFile" type="file" accept="image/png,image/jpeg,image/webp" /><span class="upload-plus">+</span><strong id="uploadTitle">拖入或选择一张素材</strong><small>PNG / JPG / WebP，最大 10MB</small></label>
+            <label class="field-label" for="adCopy">配套广告文案 <span class="optional">选填</span></label><textarea class="small-textarea" id="adCopy" rows="3" maxlength="800" placeholder="填写帖子正文或标题，可一起检测"></textarea>
+          </div>
+          <div id="createFields" hidden>
+            <div class="panel-heading"><span class="step-index">01</span><div><h2>创意简报</h2><p>描述产品、场景和你希望传达的感觉</p></div></div>
+            <label class="field-label" for="prompt">画面描述</label><div class="prompt-wrap"><textarea id="prompt" maxlength="1600" rows="7" placeholder="例如：一瓶无品牌橙色运动饮料放在白色岩石底座上，午后自然光，真实产品摄影，不含人物和文字……"></textarea><span id="charCount">0 / 1600</span></div>
+            <div class="quick-row" aria-label="快速添加画面风格"><button type="button" class="chip" data-append="真实产品摄影，干净背景">产品摄影</button><button type="button" class="chip" data-append="自然生活方式场景，真实质感">生活方式</button><button type="button" class="chip" data-append="简洁编辑风格，留出文案空间">编辑风格</button></div>
+          </div>
+          <div class="form-grid"><fieldset><legend>投放平台</legend><div class="segmented" id="platformControl"><button type="button" class="active" data-value="meta">Meta</button><button type="button" data-value="tiktok">TikTok</button></div></fieldset><fieldset><legend>画面比例</legend><select id="ratio" aria-label="画面比例"><option value="1024x1024">1:1 方形</option><option value="1024x1536">4:5 / 竖版</option><option value="1536x1024">1.91:1 横版</option></select></fieldset></div>
+          <div class="risk-box" id="riskBox" data-level="ready"><div class="risk-head"><span id="riskIcon">✓</span><strong id="riskTitle">等待上传素材</strong><span id="riskScore">--</span></div><p id="riskMessage">上传图片后，将检测画面文字、人物和常见政策风险。</p></div>
+          <label class="confirm-row"><input type="checkbox" id="rightsConfirm" /> <span>我确认拥有相关商标、人物与素材的使用权</span></label>
+          <div class="blocked-repair" id="blockedRepairNotice" hidden><strong>此素材不可自动修改</strong><span>当前没有修改版，也没有可下载结果</span></div>
+          <button class="repair-btn" id="repairBtn" type="button" hidden><span>用原图生成修改版</span><b>↗</b></button><button class="generate-btn" id="generateBtn" type="submit"><span>开始检测素材</span><b aria-hidden="true">→</b></button>
+          <p class="fine-print">风险提示仅作辅助，不代表 Meta 或 TikTok 的审核结果。发布前请人工复核对应平台政策。</p>
+        </form>
+
+        <section class="preview-panel" aria-live="polite"><div class="preview-toolbar"><div><span class="step-index">02</span><h2 id="previewTitle">素材预览</h2></div><div class="result-actions" id="resultActions" hidden><button type="button" class="download-action" id="downloadBtn" aria-label="下载修改图" title="下载修改图"><span>⇩</span> 下载修改图</button><button type="button" class="icon-btn" id="regenerateBtn" aria-label="重新生成" title="重新生成">↻</button></div></div>
+          <div class="canvas empty" id="canvas"><div class="canvas-grid" aria-hidden="true"></div><div class="empty-state" id="emptyState"><span class="empty-symbol">+</span><h3>上传后在这里检查素材</h3><p>检测结果会指出风险原因，并给出具体修改建议</p></div><div class="loading-state" id="loadingState" hidden><span class="loader"></span><h3>正在构建画面</h3><p>通常需要 30–90 秒，请保持页面开启</p></div><img id="resultImage" alt="当前广告素材" hidden /></div>
+          <div class="analysis-report" id="analysisReport" hidden><div class="report-head"><span class="mini-label">POLICY REVIEW</span><strong id="reportSummary"></strong></div><div class="issue-list" id="issueList"></div><details><summary>查看识别到的文字</summary><p id="extractedText"></p></details></div>
+          <div class="reference-strip" id="referenceStrip" hidden><div><span class="mini-label">VISUAL REFERENCE</span><strong>浅色系 · 工业感 · 克制留白</strong></div><button class="reference-thumb" id="referenceBtn" type="button" aria-label="查看视觉参考图"><img src="/reference.jpg" alt="用户提供的视觉参考图" /></button></div>
+        </section>
+      </section>
+      <section class="principles" aria-label="安全生成原则"><span>We</span><strong>Create responsibly.</strong><i>降低风险</i><b>保留创意</b><em>人工复核</em></section>
+    </main>
+
+    <dialog id="settingsDialog"><form method="dialog" class="dialog-card"><div class="dialog-head"><div><span class="mini-label">API SETTINGS</span><h2>接口设置</h2></div><button class="icon-btn" value="cancel" aria-label="关闭">×</button></div>
+      <label class="field-label">图片服务商</label><div class="provider-tabs" id="providerTabs" role="group" aria-label="图片服务商"><button type="button" class="active" data-provider="xiaoji">Xiaoji</button><button type="button" data-provider="gemini">Gemini</button></div>
+      <section class="provider-fields" id="xiaojiSettings"><label class="field-label" for="xiaojiApiKey">Xiaoji API Key</label><input class="api-input" id="xiaojiApiKey" type="password" autocomplete="off" placeholder="sk-..." /><p>留空时使用服务端的 <code>IMAGE_API_KEY</code>。</p><label class="field-label" for="xiaojiModel">模型</label><input class="api-input" id="xiaojiModel" type="text" value="gpt-image-2" /></section>
+      <section class="provider-fields" id="geminiSettings" hidden><label class="field-label" for="geminiApiKey">Gemini API Key</label><input class="api-input" id="geminiApiKey" type="password" autocomplete="off" placeholder="AIza..." /><p>密钥仅保存在当前页面内存。<a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">前往 Google AI Studio 创建密钥</a></p><label class="field-label" for="geminiModel">图片模型</label><input class="api-input" id="geminiModel" type="text" value="gemini-2.5-flash-image" /><button class="test-connection" id="testConnectionBtn" type="button">测试 Gemini 连接</button><p class="connection-status" id="connectionStatus" role="status">尚未测试</p></section>
+      <p class="privacy-note">密钥不会写入源码或浏览器存储。</p><button class="generate-btn compact" value="confirm">保存当前设置 <b>→</b></button>
+    </form></dialog>
+    <dialog id="referenceDialog" class="reference-dialog"><form method="dialog"><button class="close-reference" value="cancel" aria-label="关闭参考图">×</button><img src="/reference.jpg" alt="用户提供的完整视觉参考图" /></form></dialog>
+    <div class="toast" id="toast" role="status" hidden></div><script src="/app.js?v=5" type="module"></script>
+  </body>
+</html>
